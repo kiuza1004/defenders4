@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#080d18" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Defenders 4" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <title>Defenders 4 - 시공 수호전 통합 디펜스 (중세 · 현대 · 우주)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-backdrop" aria-hidden="true"></div>
+
+  <div class="hub-shell">
+    <header class="hub-header">
+      <div class="hub-brand">
+        <div class="hub-badge">UNIFIED DEFENSE COLLECTION</div>
+        <h1 class="hub-title">DEFENDERS 4 : 시공 수호전</h1>
+        <p class="hub-subtitle">
+          중세 왕국 · 현대 도시 · 우주 행성 — 3개 시대의 디펜스 전장을 하나의 웹앱에서 선택해 지휘하세요.
+        </p>
+      </div>
+
+      <div class="hub-actions">
+        <a id="continueLastBtn" class="action-btn continue-btn hidden" href="./medieval/index.html">
+          ▶ 최근 전장 바로가기
+        </a>
+        <button id="hubFullscreenBtn" class="action-btn" type="button" title="전체화면 전환">
+          ⛶ 전체화면
+        </button>
+      </div>
+    </header>
+
+    <main class="era-grid" aria-label="시대 선택">
+      <!-- 1. 중세 (Defenders 1) -->
+      <article class="era-card era-medieval" data-era="medieval">
+        <div class="era-card-top">
+          <div class="era-icon-wrap">
+            <img class="era-icon" src="./medieval/icon-192.png" alt="중세 왕국 수호전 아이콘" width="72" height="72" />
+          </div>
+          <div class="era-heading">
+            <span class="era-pill">ERA 01 · MEDIEVAL</span>
+            <h2 class="era-name">🏰 중세 : 왕국 수호전</h2>
+            <p class="era-origin">Defenders 1 · 파티 육성 라인 디펜스 RPG</p>
+          </div>
+        </div>
+
+        <p class="era-desc">
+          왕국 성문을 향해 몰려드는 마왕군 100웨이브를 영웅 파티와 직업 시너지, 연금술 물약으로 막아내는 정통 라인 디펜스입니다.
+        </p>
+
+        <ul class="era-features">
+          <li><strong>전장</strong>5레인 성문 수호 · 10장 100단계 캠페인</li>
+          <li><strong>병력</strong>전사·궁수·마법사·성직자 Lv.100 진화</li>
+          <li><strong>기능</strong>물약 상점(Q~Y) · 책갈피 · 커스텀 도감</li>
+        </ul>
+
+        <div class="era-status-row">
+          <span class="era-bookmark-status" id="status-medieval">🔖 저장된 책갈피 확인 중...</span>
+          <span class="era-shortcut">단축키 [1]</span>
+        </div>
+
+        <a class="era-enter-btn" href="./medieval/index.html">
+          ⚔️ 중세 전장 입장하기
+        </a>
+      </article>
+
+      <!-- 2. 현대 (Defenders 3) -->
+      <article class="era-card era-modern" data-era="modern">
+        <div class="era-card-top">
+          <div class="era-icon-wrap">
+            <img class="era-icon" src="./modern/icon-192.png" alt="현대전 도시 수호전 아이콘" width="72" height="72" />
+          </div>
+          <div class="era-heading">
+            <span class="era-pill">ERA 02 · MODERN</span>
+            <h2 class="era-name">🏙️ 현대 : 도시 수호전</h2>
+            <p class="era-origin">Defenders 3 · 좌·우 양면 고속도로 방어전</p>
+          </div>
+        </div>
+
+        <p class="era-desc">
+          서부·동부 양면 고속도로에서 동시에 진격하는 적 기갑 군단으로부터 도심 중앙 사령부(CITY HQ)를 사수하는 현대전 디펜스입니다.
+        </p>
+
+        <ul class="era-features">
+          <li><strong>전장</strong>좌·우 양면 24타일 · 10장 100단계</li>
+          <li><strong>병력</strong>기갑방패·대전차·특임저격·의무드론</li>
+          <li><strong>기능</strong>전술 보급(Q~Y) · 아군/적군 커스텀</li>
+        </ul>
+
+        <div class="era-status-row">
+          <span class="era-bookmark-status" id="status-modern">🔖 저장된 책갈피 확인 중...</span>
+          <span class="era-shortcut">단축키 [2]</span>
+        </div>
+
+        <a class="era-enter-btn" href="./modern/index.html">
+          🪖 현대 전장 입장하기
+        </a>
+      </article>
+
+      <!-- 3. 우주 (Defenders 2) -->
+      <article class="era-card era-space" data-era="space">
+        <div class="era-card-top">
+          <div class="era-icon-wrap">
+            <img class="era-icon" src="./space/icon-192.png" alt="성간 행성 수호전 아이콘" width="72" height="72" />
+          </div>
+          <div class="era-heading">
+            <span class="era-pill">ERA 03 · SPACE</span>
+            <h2 class="era-name">🪐 우주 : 성간 행성 수호전</h2>
+            <p class="era-origin">Defenders 2 · 360° 행성 궤도 디펜스</p>
+          </div>
+        </div>
+
+        <p class="era-desc">
+          중앙의 수호 행성 에테리아를 중심으로 360° 전방위에서 침공하는 은하 해적 함대를 궤도 방어 함대로 격퇴하는 우주 디펜스입니다.
+        </p>
+
+        <ul class="era-features">
+          <li><strong>전장</strong>360° 18궤도 거점 · 10섹터 100단계</li>
+          <li><strong>병력</strong>이지스·강습·레일건·수리함 Lv.100</li>
+          <li><strong>기능</strong>궤도 보급(Q~Y) · 책갈피 · 커스텀 도감</li>
+        </ul>
+
+        <div class="era-status-row">
+          <span class="era-bookmark-status" id="status-space">🔖 저장된 책갈피 확인 중...</span>
+          <span class="era-shortcut">단축키 [3]</span>
+        </div>
+
+        <a class="era-enter-btn" href="./space/index.html">
+          🚀 우주 전장 입장하기
+        </a>
+      </article>
+    </main>
+
+    <footer class="hub-footer">
+      <div class="footer-note">
+        💡 각 시대의 책갈피·커스텀 캐릭터·사운드 설정은 개별 보존되며, 게임 상단 <strong>[🏠 메인]</strong> 버튼으로 언제든 다른 시대로 전환할 수 있습니다.
+      </div>
+      <div class="footer-meta">Defenders 4 Unified WebApp · PC / Mobile PWA</div>
+    </footer>
+  </div>
+
+  <script src="hub.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "name": "Defenders 4 - 시공 수호전 (중세·현대·우주 통합)",
+  "short_name": "Defenders 4",
+  "description": "중세 왕국 수호전 · 현대전 도시 수호전 · 우주 성간 행성 수호전을 하나로 통합한 HTML5 디펜스 웹앱",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#070b15",
+  "theme_color": "#080d18",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

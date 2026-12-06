@@ -1,0 +1,13 @@
+{
+  "name": "defenders4",
+  "version": "1.0.0",
+  "description": "Defenders 4 - 중세·현대·우주 통합 디펜스 웹앱",
+  "private": true,
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "verify": "node scripts/verify.js",
+    "build": "node scripts/verify.js",
+    "gen-icons": "node scripts/gen-icons.js"
+  },
+  "license": "MIT"
+}

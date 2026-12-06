@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b18" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Defenders 4" />
+  <link rel="manifest" href="../manifest.json" />
+  <link rel="apple-touch-icon" href="../icon-192.png" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <title>Defenders 4 [우주] - 성간 행성 수호전</title>
+  <link rel="stylesheet" href="style.css?v=5" />
+</head>
+<body>
+  <div id="appContainer">
+    <!-- 상단 HUD 영역 -->
+    <header id="hudBar">
+      <div class="hud-group wave-box">
+        <div id="waveText" class="wave-title">WAVE 1 / 100</div>
+        <div id="waveSubText" class="wave-sub">대기 중</div>
+      </div>
+
+      <div class="hud-group gauge-box">
+        <div class="gauge-label-row">
+          <span>🪐 행성 쉴드</span>
+          <span id="baseHpText">500 / 500</span>
+        </div>
+        <div class="progress-track hp-track">
+          <div id="baseHpBar" class="progress-fill hp-fill" style="width: 100%;"></div>
+        </div>
+      </div>
+
+      <div class="hud-group gauge-box">
+        <div class="gauge-label-row">
+          <span>⚡ 배치 에너지</span>
+          <span id="costText">24 / 50</span>
+        </div>
+        <div class="progress-track cost-track">
+          <div id="costBar" class="progress-fill cost-fill" style="width: 48%;"></div>
+        </div>
+      </div>
+
+      <div class="hud-group economy-box">
+        <div class="stat-pill gold-pill">💎 <span id="goldText">60 CR</span></div>
+        <div class="stat-pill unit-pill">🚀 <span id="unitCountText">0 / 10</span></div>
+      </div>
+
+      <div class="hud-group control-box">
+        <button id="hubBackBtn" class="hud-btn hub-back-btn" type="button" title="메인 시대 선택 화면으로 이동">🏠<span class="btn-label"> 메인</span></button>
+        <button id="shopBtn" class="hud-btn shop-highlight-btn" type="button" title="전술 보급 상점 열기 (단축키 S)">🛒<span class="btn-label"> 보급</span></button>
+        <button id="bookmarkBtn" class="hud-btn bookmark-highlight-btn" type="button" title="책갈피 저장 · 회귀 (단축키 B)">🔖<span class="btn-label"> 책갈피</span></button>
+        <button id="menuBtn" class="hud-btn menu-highlight-btn" type="button" title="스토리 · 함대/해적 도감 메뉴 (단축키 H)">📖<span class="btn-label"> 메뉴</span></button>
+        <button id="fullscreenBtn" class="hud-btn fullscreen-highlight-btn" type="button" title="전체화면 전환 (단축키 F)">⛶</button>
+        <button id="soundBtn" class="hud-btn" type="button" title="사운드 켜기/끄기 (단축키 M)">🔊</button>
+        <button id="speedBtn" class="hud-btn" type="button" title="게임 속도 전환">⏩ 1x</button>
+        <button id="pauseBtn" class="hud-btn" type="button" title="일시정지 (Space)">⏸<span class="btn-label"> 정지</span></button>
+      </div>
+    </header>
+
+    <!-- 중앙 360도 우주 전장 캔버스 영역 -->
+    <main id="canvasWrapper">
+      <canvas id="gameCanvas" width="1280" height="480"></canvas>
+      <div id="activeBuffBanner" class="active-buff-banner hidden"></div>
+      <div class="field-bottom-strip">
+        <div id="potionQuickBar" class="potion-quick-bar"></div>
+        <div class="field-synergy-bar">
+          <span class="field-synergy-label">✨ 함대 시너지</span>
+          <div id="synergyList" class="synergy-badges"></div>
+        </div>
+      </div>
+      <div id="battleToast" class="battle-toast hidden"></div>
+      <button id="resumeUpgradeModalBtn" class="floating-upgrade-btn hidden" type="button">
+        ⚒️ 정비 모달 열기 / 다음 웨이브 출격
+      </button>
+    </main>
+
+    <!-- 하단 컨트롤 패널: 좌측 방어 함선 배치 / 우측 함대 액티브 스킬 -->
+    <footer id="bottomPanel">
+      <section class="panel-section summon-section">
+        <div class="section-header">
+          <span class="section-title">🚀 궤도 방어 함선 배치 <small>(카드 클릭 후 궤도 거점 클릭 / 더블클릭 시 위협 방향 자동 배치)</small></span>
+          <button id="retreatModeBtn" class="retreat-btn" type="button" title="우클릭으로도 함선을 회수하여 에너지 일부를 환급받을 수 있습니다">
+            🔄 회수 모드 (우클릭)
+          </button>
+        </div>
+        <div id="heroCardsContainer" class="cards-row"></div>
+      </section>
+
+      <section class="panel-section skill-section">
+        <div class="section-header">
+          <span class="section-title">⚡ 함대 액티브 스킬 <small>(단축키 1 ~ 4 / 해당 함종 배치 시 활성화)</small></span>
+        </div>
+        <div id="skillCardsContainer" class="skills-row"></div>
+      </section>
+    </footer>
+
+    <!-- 웨이브 클리어 및 업그레이드 모달 -->
+    <div id="upgradeModal" class="modal-backdrop hidden">
+      <div class="modal-card upgrade-modal-card">
+        <div class="modal-header">
+          <div>
+            <h2 id="upgradeModalTitle">🎉 WAVE 1 방어 성공!</h2>
+            <p id="upgradeModalReward" class="modal-subtitle">격퇴 보상으로 크레딧을 획득했습니다. 방어 함대와 행성 쉴드를 강화하세요.</p>
+          </div>
+          <div class="modal-gold-badge">보유 크레딧: 💎 <span id="modalGoldText">0 CR</span></div>
+        </div>
+
+        <div id="upgradeList" class="upgrade-grid"></div>
+
+        <div class="modal-footer">
+          <button id="upgradeBookmarkBtn" class="secondary-btn" type="button">🔖 책갈피 체크</button>
+          <button id="upgradeShopBtn" class="secondary-btn" type="button">🛒 전술 보급</button>
+          <button id="inspectFieldBtn" class="secondary-btn" type="button">🛰️ 궤도 배치 정비하기</button>
+          <button id="nextWaveBtn" class="primary-btn" type="button">🚀 다음 웨이브 출격!</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 게임 메뉴 (스토리 · 기본정보 · 함대/해적 도감) 모달 -->
+    <div id="gameMenuModal" class="modal-backdrop hidden">
+      <div class="modal-card menu-modal-card">
+        <div class="menu-top-bar">
+          <div>
+            <h2 class="menu-main-title">🪐 DEFENDERS 2 : 성간 행성 수호전</h2>
+            <p class="menu-main-sub">360° 행성 궤도 디펜스 · 10섹터 100단계 은하 해적 침공 &amp; Lv.100 함선 진화</p>
+          </div>
+          <button id="menuTopCloseBtn" class="hud-btn" type="button" title="닫기 (ESC)">✕</button>
+        </div>
+
+        <nav id="menuTabs" class="menu-tabs" aria-label="게임 메뉴 탭">
+          <button class="menu-tab-btn active" type="button" data-tab="story">🌌 스토리 · 작전 정보</button>
+          <button class="menu-tab-btn" type="button" data-tab="heroes">🚀 방어 함대 도감</button>
+          <button class="menu-tab-btn" type="button" data-tab="synergy">✨ 시너지 · 진화 시스템</button>
+          <button class="menu-tab-btn" type="button" data-tab="enemies">☠️ 해적선 · 보스 도감</button>
+        </nav>
+
+        <div id="menuTabContent" class="menu-tab-content"></div>
+
+        <div class="modal-footer menu-footer">
+          <span class="menu-footer-tip">💡 전투 중에도 [🛒 보급(S)] · [🔖 책갈피(B)] · [📖 메뉴(H)]를 언제든 열 수 있습니다.</span>
+          <div class="menu-footer-actions">
+            <button class="secondary-btn" type="button" data-hub-home="1">🏠 시대 선택</button>
+            <button id="menuResumeBookmarkBtn" class="secondary-btn hidden" type="button">🔖 책갈피 이어하기</button>
+            <button id="closeMenuBtn" class="primary-btn" type="button">🚀 궤도 방어 개시!</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 전술 보급 상점 모달 -->
+    <div id="shopModal" class="modal-backdrop hidden">
+      <div class="modal-card shop-modal-card">
+        <div class="modal-header">
+          <div>
+            <h2>🛒 궤도 전술 보급소</h2>
+            <p class="modal-subtitle">획득한 크레딧으로 선체 강화 · 행성 무적 방어막 · 오버드라이브 · 극저온 정지장 등을 구매하세요. (최대 5개 보관)</p>
+          </div>
+          <div class="modal-gold-badge">보유 크레딧: 💎 <span id="shopGoldText">0 CR</span></div>
+        </div>
+
+        <div id="shopItemList" class="shop-grid"></div>
+
+        <div class="modal-footer">
+          <span class="menu-footer-tip">💡 구매한 전술 장비는 화면 하단 퀵바 클릭 또는 단축키 <strong>Q · W · E · R · T · Y</strong>로 즉시 가동합니다.</span>
+          <button id="closeShopBtn" class="primary-btn" type="button">🚀 전장으로 복귀</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 책갈피 (체크포인트 저장 / 회귀) 모달 -->
+    <div id="bookmarkModal" class="modal-backdrop hidden">
+      <div class="modal-card bookmark-modal-card">
+        <div class="modal-header">
+          <div>
+            <h2>🔖 성간 책갈피 (체크포인트 회귀)</h2>
+            <p class="modal-subtitle">현재 작전 상태(웨이브 · 궤도 함대 · 레벨 · 크레딧 · 전술 장비)를 저장하면 언제든 해당 시점으로 회귀할 수 있습니다.</p>
+          </div>
+          <button id="bookmarkTopCloseBtn" class="hud-btn" type="button" title="닫기 (ESC)">✕</button>
+        </div>
+
+        <div id="bookmarkSlotList" class="bookmark-slot-list"></div>
+
+        <div class="modal-footer">
+          <span class="menu-footer-tip">💾 책갈피는 기기에 영구 저장되어 앱·브라우저를 닫았다 다시 켜도 유지됩니다.</span>
+          <button id="closeBookmarkBtn" class="primary-btn" type="button">닫기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 게임 종료 (승리 / 패배) 모달 -->
+    <div id="gameEndModal" class="modal-backdrop hidden">
+      <div class="modal-card end-modal-card">
+        <h2 id="endTitle">🏆 은하 방어 성공!</h2>
+        <p id="endSummary" class="modal-subtitle">모든 웨이브의 해적 함대 침공을 완벽하게 격퇴했습니다!</p>
+        <div id="endStats" class="end-stats-box"></div>
+        <div class="modal-footer center-footer">
+          <button id="endReturnBookmarkBtn" class="primary-btn bookmark-return-btn hidden" type="button">🔖 책갈피로 회귀하기</button>
+          <button id="endOpenBookmarksBtn" class="secondary-btn hidden" type="button">📂 책갈피 선택</button>
+          <button id="restartBtn" class="secondary-btn" type="button">🔄 처음부터 다시 시작</button>
+          <button class="secondary-btn" type="button" data-hub-home="1">🏠 시대 선택</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js?v=5"></script>
+  <script src="../era-bridge.js"></script>
+</body>
+</html>
