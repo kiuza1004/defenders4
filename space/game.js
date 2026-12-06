@@ -1292,6 +1292,10 @@ class SoundManager {
  * ============================================================================
  */
 function drawAllyShipGraphic(ctx, heroType, tier, nowSec, attackAnim, shieldActive) {
+  if (typeof SpaceArt !== 'undefined' && SpaceArt && typeof SpaceArt.drawAllyShip === 'function') {
+    SpaceArt.drawAllyShip(ctx, heroType, tier, nowSec, attackAnim, shieldActive);
+    return;
+  }
   const pulse = 0.5 + 0.5 * Math.sin(nowSec * 6);
 
   // 진화 등급 오라 (Lv.50+, Lv.75+)
@@ -1459,6 +1463,10 @@ function drawAllyShipGraphic(ctx, heroType, tier, nowSec, attackAnim, shieldActi
 }
 
 function drawPirateShipGraphic(ctx, enemyId, color, radius, nowSec, isBoss) {
+  if (typeof SpaceArt !== 'undefined' && SpaceArt && typeof SpaceArt.drawPirateShip === 'function') {
+    SpaceArt.drawPirateShip(ctx, enemyId, color, radius, nowSec, isBoss);
+    return;
+  }
   const pulse = 0.5 + 0.5 * Math.sin(nowSec * 8);
   const r = radius;
 
@@ -1701,6 +1709,17 @@ class Defenders2Game {
     this.syncFullscreenButton();
     this.handleViewportScale();
     this.openGameMenu('story', true);
+
+    if (typeof SpaceArt !== 'undefined' && SpaceArt && typeof SpaceArt.onSpriteLoaded === 'function') {
+      let refreshTimer = null;
+      SpaceArt.onSpriteLoaded(() => {
+        if (!this.menuOpen || (this.activeMenuTab !== 'heroes' && this.activeMenuTab !== 'enemies')) return;
+        clearTimeout(refreshTimer);
+        refreshTimer = setTimeout(() => {
+          if (this.menuOpen) this.renderMenuTab(this.activeMenuTab);
+        }, 70);
+      });
+    }
 
     requestAnimationFrame((ts) => this.gameLoop(ts));
   }

@@ -1406,6 +1406,17 @@ class DefendersGame {
     this.handleViewportScale();
     this.openGameMenu('story', true);
 
+    if (window.MedievalArt && typeof window.MedievalArt.onSpriteLoaded === 'function') {
+      let refreshTimer = null;
+      window.MedievalArt.onSpriteLoaded(() => {
+        if (!this.menuOpen || (this.activeMenuTab !== 'heroes' && this.activeMenuTab !== 'enemies')) return;
+        clearTimeout(refreshTimer);
+        refreshTimer = setTimeout(() => {
+          if (this.menuOpen) this.renderMenuTab(this.activeMenuTab);
+        }, 70);
+      });
+    }
+
     requestAnimationFrame((ts) => this.gameLoop(ts));
   }
 
@@ -6266,6 +6277,10 @@ class DefendersGame {
   }
 
   drawHeroBody(ctx, hero, tier, nowSec, swing, blinking) {
+    if (window.MedievalArt && typeof window.MedievalArt.drawHero === 'function') {
+      window.MedievalArt.drawHero(ctx, hero, tier, nowSec, swing, blinking);
+      return;
+    }
     // 신화 티어(Lv.75+) 깃털 빛의 날개
     if (tier >= 3) {
       const wingWave = Math.sin(nowSec * 5 + hero.uid) * 2.5;
@@ -6869,6 +6884,8 @@ class DefendersGame {
       }
       ctx.drawImage(customImg, -29, -32.6, 58, 58);
       ctx.restore();
+    } else if (window.MedievalArt && typeof window.MedievalArt.drawEnemy === 'function') {
+      window.MedievalArt.drawEnemy(ctx, enemy, nowSec, stride, swing);
     } else if (model === 'bat') {
       const flap = Math.sin(nowSec * 19 + enemy.uid) * 10.5;
       const wingGrad = ctx.createLinearGradient(-22, -12, 22, 8);

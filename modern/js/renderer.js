@@ -600,6 +600,10 @@ class BattlefieldRenderer {
   }
 
   drawModernHeroBody(ctx, type, tier, nowSec, swing, accentColor = null) {
+    if (typeof ModernArt !== 'undefined' && ModernArt && typeof ModernArt.drawHero === 'function') {
+      ModernArt.drawHero(ctx, type, tier, nowSec, swing, accentColor);
+      return;
+    }
     const bob = Math.sin(nowSec * 4.5) * 1.4;
     ctx.translate(0, bob);
 
@@ -813,6 +817,10 @@ class BattlefieldRenderer {
   }
 
   drawModernEnemyBody(ctx, enemy, nowSec, swing) {
+    if (typeof ModernArt !== 'undefined' && ModernArt && typeof ModernArt.drawEnemy === 'function') {
+      ModernArt.drawEnemy(ctx, enemy, nowSec, swing);
+      return;
+    }
     const id = enemy.type;
     const bob = Math.sin(nowSec * 7 + (enemy.uid || 0)) * 1.5;
 
@@ -1182,6 +1190,7 @@ class BattlefieldRenderer {
         {
           type: enemyCfg.visualType || id,
           color: enemyCfg.color,
+          customColor: Boolean(enemyCfg.customColor),
           radius: enemyCfg.radius || 20,
           uid: 1
         },

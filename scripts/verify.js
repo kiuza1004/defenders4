@@ -53,23 +53,55 @@ const requiredFiles = [
   'icon-512.png',
   'medieval/index.html',
   'medieval/style.css',
+  'medieval/art.js',
   'medieval/game.js',
   'medieval/icon-192.png',
   'modern/index.html',
   'modern/style.css',
   'modern/js/config.js',
   'modern/js/sound.js',
+  'modern/js/art.js',
   'modern/js/renderer.js',
   'modern/js/customizer.js',
   'modern/js/game.js',
   'modern/icon-192.png',
   'space/index.html',
   'space/style.css',
+  'space/art.js',
   'space/game.js',
   'space/icon-192.png'
 ];
 requiredFiles.forEach(checkFileExists);
 console.log(`  [OK] All ${requiredFiles.length} required files exist`);
+
+// 1b. All 51 high-detail character sprite PNGs check
+const spriteManifest = {
+  medieval: [
+    'knight', 'warrior', 'archer', 'cleric',
+    'goblin', 'orc', 'skeleton', 'bat', 'golem', 'darkmage', 'berserker', 'ironknight',
+    'boss_troll', 'boss_lich', 'boss_ifrit', 'boss_dragon', 'boss_balrog'
+  ],
+  modern: [
+    'vanguard', 'antitank', 'sniper', 'medic',
+    'militia', 'humvee', 'rpg_trooper', 'drone', 'apc', 'artillery', 'specops', 'mbt',
+    'boss_juggernaut', 'boss_carrier', 'boss_thermobaric', 'boss_gunship', 'boss_railmech'
+  ],
+  space: [
+    'aegis', 'striker', 'railgun', 'repair',
+    'raider', 'corsair', 'sniper_drone', 'interceptor', 'dread_hulk', 'jammer_ship', 'rammer', 'iron_frigate',
+    'boss_krag', 'boss_wraith', 'boss_nova', 'boss_leviathan', 'boss_emperor'
+  ]
+};
+let spriteCount = 0;
+for (const [era, ids] of Object.entries(spriteManifest)) {
+  for (const id of ids) {
+    const full = checkFileExists(`${era}/sprites/${id}.png`);
+    const stat = fs.statSync(full);
+    assert.ok(stat.size > 10000, `Sprite ${era}/sprites/${id}.png is unexpectedly small (${stat.size} bytes)`);
+    spriteCount += 1;
+  }
+}
+console.log(`  [OK] All ${spriteCount} high-detail character sprite PNGs verified`);
 
 // 2. Manifest check
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
@@ -101,12 +133,15 @@ console.log('  [OK] Unified Service Worker scope verified');
   'hub.js',
   'era-bridge.js',
   'sw.js',
+  'medieval/art.js',
   'medieval/game.js',
   'modern/js/config.js',
   'modern/js/sound.js',
+  'modern/js/art.js',
   'modern/js/renderer.js',
   'modern/js/customizer.js',
   'modern/js/game.js',
+  'space/art.js',
   'space/game.js',
   'scripts/serve.js',
   'scripts/gen-icons.js'
@@ -188,7 +223,7 @@ function createSandbox() {
 // Modern smoke test
 const modernSb = createSandbox();
 vm.createContext(modernSb);
-for (const f of ['modern/js/config.js', 'modern/js/sound.js', 'modern/js/renderer.js', 'modern/js/customizer.js', 'modern/js/game.js']) {
+for (const f of ['modern/js/config.js', 'modern/js/sound.js', 'modern/js/art.js', 'modern/js/renderer.js', 'modern/js/customizer.js', 'modern/js/game.js']) {
   vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), modernSb, { filename: f });
 }
 const modernSim = vm.runInContext(`
@@ -210,6 +245,7 @@ console.log('  [OK] Modern module headless simulation passed:', JSON.stringify(m
 // Medieval smoke test
 const medievalSb = createSandbox();
 vm.createContext(medievalSb);
+vm.runInContext(fs.readFileSync(path.join(ROOT, 'medieval/art.js'), 'utf8'), medievalSb, { filename: 'medieval/art.js' });
 vm.runInContext(fs.readFileSync(path.join(ROOT, 'medieval/game.js'), 'utf8'), medievalSb, { filename: 'medieval/game.js' });
 const medievalSim = vm.runInContext(`
   const g = new DefendersGame();
@@ -222,6 +258,7 @@ console.log('  [OK] Medieval module headless simulation passed:', JSON.stringify
 // Space smoke test
 const spaceSb = createSandbox();
 vm.createContext(spaceSb);
+vm.runInContext(fs.readFileSync(path.join(ROOT, 'space/art.js'), 'utf8'), spaceSb, { filename: 'space/art.js' });
 vm.runInContext(fs.readFileSync(path.join(ROOT, 'space/game.js'), 'utf8'), spaceSb, { filename: 'space/game.js' });
 const spaceSim = vm.runInContext(`
   const g = new Defenders2Game();

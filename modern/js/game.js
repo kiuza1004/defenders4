@@ -91,6 +91,20 @@ class DefendersGame {
     // 최초 실행 시 작전 브리핑 모달 오픈 (양면 방어 안내 + 오디오 언락 유도)
     this.openGameMenu('story', true);
 
+    if (typeof ModernArt !== 'undefined' && ModernArt && typeof ModernArt.onSpriteLoaded === 'function') {
+      let refreshTimer = null;
+      ModernArt.onSpriteLoaded(() => {
+        const isOpen = this.dom.gameMenuModal && !this.dom.gameMenuModal.classList.contains('hidden');
+        if (!isOpen || (this.menuActiveTab !== 'heroes' && this.menuActiveTab !== 'enemies')) return;
+        clearTimeout(refreshTimer);
+        refreshTimer = setTimeout(() => {
+          if (this.dom.gameMenuModal && !this.dom.gameMenuModal.classList.contains('hidden')) {
+            this.renderMenuTab(this.menuActiveTab);
+          }
+        }, 70);
+      });
+    }
+
     this.lastTimestamp = performance.now();
     requestAnimationFrame((ts) => this.gameLoop(ts));
   }
